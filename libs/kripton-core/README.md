@@ -1,3 +1,6 @@
+
+![C++](https://img.shields.io/badge/code-C++-blue.svg)
+
 # Kripton Core
 
 > Core engine behind kripton-cli — now modular, testable, and reusable.
