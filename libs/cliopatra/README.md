@@ -1,4 +1,5 @@
 ![C++](https://img.shields.io/badge/code-C++-blue.svg)
+![CMake](https://img.shields.io/badge/build-CMake-darkblue.svg)
 
 # cliopatra
 
