@@ -6,7 +6,7 @@
  *
  * See Cliopatra.h for API documentation and usage details.
  */
-#include "../include/Cliopatra.h"
+#include "../include/cliopatra/Cliopatra.h"
 #include <algorithm>
 #include <string>
 #include <vector>
