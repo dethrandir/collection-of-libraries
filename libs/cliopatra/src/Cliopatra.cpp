@@ -159,6 +159,97 @@ Cliopatra::ParsedMap Cliopatra::parse(int argc, char** argv) {
                         }
                         break;
                     }
+                    case Option::multi_int_o: {
+                        std::vector<int> intValues;
+                        if (hasEquals) {
+                            intValues.push_back(std::stoi(value));
+                        }
+                        int j = i + 1;
+                        while (j < argc) {
+                            std::string nextArg = argv[j];
+                            // stop if the next argument starts with a dash or is a known flag
+                            if (nextArg.rfind("-", 0) == 0) break;
+                            bool isKnownFlag = false;
+                            for (const auto& opt : options) {
+                                auto flags = getPossibleFlags(opt);
+                                if (std::find(flags.begin(), flags.end(), nextArg) != flags.end()) {
+                                    isKnownFlag = true;
+                                    break;
+                                }
+                            }
+                            if (isKnownFlag) break;
+                            intValues.push_back(std::stoi(nextArg));
+                            j++;
+                        }
+                        if (!intValues.empty()) {
+                            results[key] = intValues;
+                            i = j - 1;
+                        } else {
+                            results[key] = std::vector<int>{};
+                        }
+                        break;
+                    }
+                    case Option::multi_double_o: {
+                        std::vector<double> doubleValues;
+                        if (hasEquals) {
+                            doubleValues.push_back(std::stod(value));
+                        }
+                        int j = i + 1;
+                        while (j < argc) {
+                            std::string nextArg = argv[j];
+                            // stop if the next argument starts with a dash or is a known flag
+                            if (nextArg.rfind("-", 0) == 0) break;
+                            bool isKnownFlag = false;
+                            for (const auto& opt : options) {
+                                auto flags = getPossibleFlags(opt);
+                                if (std::find(flags.begin(), flags.end(), nextArg) != flags.end()) {
+                                    isKnownFlag = true;
+                                    break;
+                                }
+                            }
+                            if (isKnownFlag) break;
+                            doubleValues.push_back(std::stod(nextArg));
+                            j++;
+                        }
+                        if (!doubleValues.empty()) {
+                            results[key] = doubleValues;
+                            i = j - 1;
+                        } else {
+                            results[key] = std::vector<double>{};
+                        }
+                        break;
+                    }
+                    case Option::multi_char_o: {
+                        std::vector<char> charValues;
+                        if (hasEquals && !value.empty()) {
+                            charValues.push_back(value[0]);
+                        }
+                        int j = i + 1;
+                        while (j < argc) {
+                            std::string nextArg = argv[j];
+                            // stop if the next argument starts with a dash or is a known flag
+                            if (nextArg.rfind("-", 0) == 0) break;
+                            bool isKnownFlag = false;
+                            for (const auto& opt : options) {
+                                auto flags = getPossibleFlags(opt);
+                                if (std::find(flags.begin(), flags.end(), nextArg) != flags.end()) {
+                                    isKnownFlag = true;
+                                    break;
+                                }
+                            }
+                            if (isKnownFlag) break;
+                            if (!nextArg.empty())
+                                charValues.push_back(nextArg[0]);
+                            j++;
+                        }
+                        if (!charValues.empty()) {
+                            results[key] = charValues;
+                            i = j - 1;
+                        } else {
+                            results[key] = std::vector<char>{};
+                        }
+                        break;
+                    }
                 }
             }
         }

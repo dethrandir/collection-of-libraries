@@ -11,7 +11,7 @@ Inspired by Egyptian elegance, built for modern CLI tools.
 ## Features
 
 - **Modern C++17**: Uses `std::variant`, `std::map`, and other modern C++ features.
-- **Flexible Option Types**: Supports boolean, string, integer, double, and char arguments.
+- **Flexible Option Types**: Supports boolean, string, integer, double, char, and multi-value arguments (multi-string, multi-bool, multi-int, multi-double, multi-char).
 - **Short & Long Flags**: Use `-v` or `--verbose`, `-n` or `--name`, etc.
 - **Flexible Syntax**: Accepts both `--flag value` and `--flag=value` forms.
 - **Multilingual Boolean Parsing**: Recognizes true/false in many languages and forms (e.g. `yes`, `no`, `evet`, `hayır`, `1`, `0`, `on`, `off`, ...).
@@ -30,12 +30,39 @@ int main(int argc, char** argv) {
     cliopatra.addOption("i", "integer", Cliopatra::Option::int_o);
     cliopatra.addOption("d", "double", Cliopatra::Option::double_o);
     cliopatra.addOption("c", "char", Cliopatra::Option::char_o);
+    cliopatra.addOption("ms", "multi_string", Cliopatra::Option::multi_string_o);
+    cliopatra.addOption("mb", "multi_bool", Cliopatra::Option::multi_bool_o);
+    cliopatra.addOption("mi", "multi_int", Cliopatra::Option::multi_int_o);
+    cliopatra.addOption("md", "multi_double", Cliopatra::Option::multi_double_o);
+    cliopatra.addOption("mc", "multi_char", Cliopatra::Option::multi_char_o);
 
     for (const auto& option : cliopatra.parse(argc, argv)) {
         const auto& key = option.first;
         const auto& value = option.second;
         std::cout << "Option: " << key << " = ";
-        std::visit([](const auto& val) { std::cout << val; }, value);
+        std::visit([](const auto& val) {
+            using T = std::decay_t<decltype(val)>;
+            if constexpr (std::is_same_v<T, std::vector<std::string>> || std::is_same_v<T, std::vector<int>> || std::is_same_v<T, std::vector<double>> || std::is_same_v<T, std::vector<char>>) {
+                std::cout << "[";
+                for (size_t i = 0; i < val.size(); ++i) {
+                    if constexpr (std::is_same_v<T, std::vector<char>>)
+                        std::cout << "'" << val[i] << "'";
+                    else
+                        std::cout << val[i];
+                    if (i + 1 < val.size()) std::cout << ", ";
+                }
+                std::cout << "]";
+            } else if constexpr (std::is_same_v<T, std::vector<bool>>) {
+                std::cout << "[";
+                for (size_t i = 0; i < val.size(); ++i) {
+                    std::cout << (val[i] ? "true" : "false");
+                    if (i + 1 < val.size()) std::cout << ", ";
+                }
+                std::cout << "]";
+            } else {
+                std::cout << val;
+            }
+        }, value);
         std::cout << std::endl;
     }
     return 0;
@@ -45,7 +72,7 @@ int main(int argc, char** argv) {
 ## Example Usage
 
 ```sh
-./cliopatra --verbose true --name=Cleopatra -i 42 --double=3.14 -c X
+./cliopatra --verbose true --name=Cleopatra -i 42 --double=3.14 -c X --multi_string foo bar baz --multi_bool 1 0 true --multi_int 1 2 3 --multi_double 1.1 2.2 3.3 --multi_char a b c
 ```
 
 **Output:**
@@ -55,6 +82,11 @@ Option: name = Cleopatra
 Option: integer = 42
 Option: double = 3.14
 Option: char = X
+Option: multi_string = [foo, bar, baz]
+Option: multi_bool = [true, false, true]
+Option: multi_int = [1, 2, 3]
+Option: multi_double = [1.1, 2.2, 3.3]
+Option: multi_char = ['a', 'b', 'c']
 ```
 
 ## How to Add Options
@@ -63,7 +95,8 @@ Option: char = X
   Adds a boolean flag, accessible as `-v` or `--verbose`.
 - `addOption("n", "name", Cliopatra::Option::string_o);`  
   Adds a string option, accessible as `-n` or `--name`.
-- Supported types: `bool_o`, `string_o`, `int_o`, `double_o`, `char_o`.
+- Multi-value types: `multi_string_o`, `multi_bool_o`, `multi_int_o`, `multi_double_o`, `multi_char_o`.
+- Supported types: `bool_o`, `string_o`, `int_o`, `double_o`, `char_o`, `multi_string_o`, `multi_bool_o`, `multi_int_o`, `multi_double_o`, `multi_char_o`.
 
 ## Building
 
