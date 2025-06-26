@@ -1,3 +1,11 @@
+/*
+ * Cliopatra.cpp - Implementation of the Cliopatra command-line argument parser
+ *
+ * This file contains the implementation of the Cliopatra class, which provides
+ * a flexible and modern C++ interface for parsing command-line arguments.
+ *
+ * See Cliopatra.h for API documentation and usage details.
+ */
 #include "../include/Cliopatra.h"
 #include <algorithm>
 #include <string>
@@ -5,10 +13,12 @@
 #include <variant>
 #include <map>
 
+// Constructor: Initializes the Cliopatra parser
 Cliopatra::Cliopatra() {
     // Constructor implementation can be added here
 }
 
+// Adds a new option definition to the parser
 void Cliopatra::addOption(std::string shortName, std::string name, Option opt){
     OptionData data;
     data.shortName = shortName;
@@ -17,31 +27,30 @@ void Cliopatra::addOption(std::string shortName, std::string name, Option opt){
     options.push_back(data);
 }
 
+// Parses the command-line arguments and returns a map of option names to values
 Cliopatra::ParsedMap Cliopatra::parse(int argc, char** argv) {
-
-
     ParsedMap results;
-
     for (int i = 0; i < argc; i++){
         std::string arg = argv[i];
         std::string value;
         bool hasEquals = false;
         size_t eqPos = arg.find('=');
+        // Support --flag=value and -f=value syntax
         if ((arg.rfind("--", 0) == 0 || arg.rfind("-", 0) == 0) && eqPos != std::string::npos) {
             value = arg.substr(eqPos + 1);
             arg = arg.substr(0, eqPos);
             hasEquals = true;
         }
-
-    bool isNextLikelyAFlag = false;
+        // Check if the next argument is likely a flag (not a value)
+        bool isNextLikelyAFlag = false;
         if (i + 1 < argc) {
             std::string next = argv[i + 1];
             for (const auto& opt : options) {
                 if (next == opt.name || next == opt.shortName)
                     isNextLikelyAFlag = true;
+            }
         }
-}
-
+        // Match the argument to a defined option and parse its value
         for (const auto& option : options) {
             auto possibleFlags = getPossibleFlags(option);
             if (std::find(possibleFlags.begin(), possibleFlags.end(), arg) != possibleFlags.end()) {
@@ -60,12 +69,10 @@ Cliopatra::ParsedMap Cliopatra::parse(int argc, char** argv) {
                     case Option::string_o:
                         if (hasEquals) {
                             results[key] = value;
-
                         }else if (i + 1 < argc && argv[i + 1][0] != '-' && !isNextLikelyAFlag) {
                             results[key] = std::string(argv[i + 1]);
                             i++;
                         }
-
                         break;
                     case Option::int_o:
                         if (hasEquals) {
@@ -98,6 +105,7 @@ Cliopatra::ParsedMap Cliopatra::parse(int argc, char** argv) {
     return results;
 }
 
+// Generates all possible flag representations for a given option
 std::vector<std::string> Cliopatra::getPossibleFlags(const OptionData& option) const {
     return {
         option.shortName,
@@ -109,6 +117,7 @@ std::vector<std::string> Cliopatra::getPossibleFlags(const OptionData& option) c
     };
 }
 
+// Parses a string as a boolean value, supporting multilingual keywords
 bool Cliopatra::parseBool(std::string input, bool strict) {
     std::string lowerInput = input;
     std::transform(lowerInput.begin(), lowerInput.end(), lowerInput.begin(),
@@ -133,6 +142,7 @@ bool Cliopatra::parseBool(std::string input, bool strict) {
     return false;
 }
 
+// Static true/false keyword lists for multilingual boolean parsing
 const std::vector<std::string> Cliopatra::BoolStrings::TRUE_VALUES = {
     "true", "1", "yes", "y", "on", "evet", "t", "+", "enable", "doğru", "var", "ok", "sure", "yeah", "aye", "sim", "si", "oui", "jawohl"
 };
