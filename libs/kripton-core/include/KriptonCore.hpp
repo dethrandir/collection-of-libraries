@@ -24,23 +24,80 @@
 
 #include <string>
 
+namespace KriptonCore {
 
-
+/**
+ * @brief Main API class for Kripton password library. All functions are static and the class cannot be instantiated.
+ */
 class KriptonCore {
 
 public:
-    // Function to generate a secure password
+    /**
+     * @brief Preferences for password generation.
+     *
+     * Set the desired character types and options for password generation.
+     */
+    struct Preferences{
+        bool enableLowercase = true; ///< Include lowercase letters (a-z)
+        bool enableUppercase = true; ///< Include uppercase letters (A-Z)
+        bool enableNumbers = true;   ///< Include numbers (0-9)
+        bool enableSymbols = true;   ///< Include symbols (e.g. !@#$)
+        bool enforceSelectedCharsets = false; ///< Ensure at least one character from each selected set
+        size_t passwordLength;       ///< Desired password length
+    };
+
+    KriptonCore() = delete; // Prevent instantiation of this class
+
+    /**
+     * @brief Generate a secure password with given length and charset.
+     * @param length Desired password length
+     * @param charset String containing all allowed characters
+     * @return Generated password as std::string
+     * @throws std::invalid_argument if length is 0 or charset is empty
+     */
     static std::string generatePassword(size_t length, const std::string& charset);
 
-    // Function to calculate entropy of a password
+    /**
+     * @brief Generate a secure password using Preferences struct.
+     * @param preferences Password generation preferences (see struct above)
+     * @return Generated password as std::string
+     */
+    static std::string generatePassword(Preferences& preferences);
+
+    /**
+     * @brief Generate a random string using all available character sets.
+     * @param length Desired string length
+     * @return Random string as std::string
+     */
+    static std::string generateRawString(size_t length);
+
+    /**
+     * @brief Calculate the entropy (bit strength) of a password.
+     * @param password Password to analyze
+     * @return Entropy value (double)
+     */
     static double calculateEntropy(const std::string& password);
 
+    /**
+     * @brief Get security level (1-5) from password string.
+     * @param password Password to analyze
+     * @return Security level (1: very low, 5: very high)
+     */
     static int calculateEntropySecurityLevel(const std::string& password);
 
-    // Function to validate a password against a set of rules
-    static bool validatePassword(const std::string& password);
+    /**
+     * @brief Get security level (1-5) from entropy value.
+     * @param entropy Entropy value
+     * @return Security level (1: very low, 5: very high)
+     */
+    static int calculateEntropySecurityLevel(const double entropy);
 
-    // Function to securely deallocate memory
-    static void secureFree(void* ptr);
+    /**
+     * @brief Securely erase a string from memory.
+     * @param str String to erase (will be cleared after)
+     */
+    static void secureErase(std::string& str);
 
 };
+
+}

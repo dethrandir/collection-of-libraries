@@ -1,21 +1,19 @@
 // src/PasswordUtils.cpp
-#include "PasswordUtils.h"
+#include "../include/PasswordUtils.hpp"
 #include <sodium.h>
 #include <cmath>
 #include <algorithm>
 #include <vector>
 #include <iostream>
-#include "Texts.h"
 #include <cstring>
-#include <cmath>
 #include <sstream>
-#include "Constants.h"
 #include <array>
-#include <vector>
-#include "Charsets.h"
-#include "Output.h"
+#include "../include/Charsets.hpp"
+#include "../include/KriptonCore.hpp"
 
 namespace PasswordUtils {
+
+using Preferences = KriptonCore::KriptonCore::Preferences;
 
     //custom sodium urbg
     struct SodiumURBG {
@@ -30,7 +28,7 @@ namespace PasswordUtils {
             }
     };
 
-    std::string createSelectedCharsets(const Types::Preferences& preferences) {
+    std::string createSelectedCharsets(const Preferences& preferences) {
         //spaces for generation
         std::string usedCharacters = "";
 
@@ -42,17 +40,15 @@ namespace PasswordUtils {
 
         //prohibit it if no character set selected.
         if (usedCharacters.empty()) {
-            Output::printLog(Types::LogType::Error, Texts::Error::TEXT_NO_CHARACTER_TYPES_SELECTED_ERROR, true);
-            // Return an empty string to indicate no characters were selected
-            return "";
+            throw std::invalid_argument("No character types selected in Preferences.");
         }
 
         return usedCharacters;
     }
 
-    int selectPartCount(int length){
+    int calculatePartCount(int length){
         // Use constants from Limits
-        int partCount = std::max(int(ceil(double(length) / Constants::DEFAULT_PART_COUNT)), Constants::MIN_PART_COUNT);
+        int partCount = std::max(int(ceil(double(length) / 4)), 4); // Ensure at least 4 parts
         return partCount;
     }
 
@@ -75,7 +71,7 @@ namespace PasswordUtils {
 
     std::vector<int> randomizeSubPasswordPartsLengths(int length, int partCount) {
         std::vector<int> randomLengths(partCount);
-        int remainingLength = length - partCount * Constants::MIN_PER_PART; // Subtract min per part
+        int remainingLength = length - partCount * 4; // Subtract min per part
 
         for(int i = 0; i < partCount -1; i++) {
             randomLengths[i] = randombytes_uniform(remainingLength + 1);
@@ -85,7 +81,7 @@ namespace PasswordUtils {
         randomLengths[partCount -1] = remainingLength; // Add the last part to fill the remaining length
 
         for(int i = 0; i < partCount; i++){
-            randomLengths[i] += Constants::MIN_PER_PART; // Ensure each part has at least min per part
+            randomLengths[i] += 4; // Ensure each part has at least min per part
         }
 
         return randomLengths;
@@ -136,19 +132,19 @@ namespace PasswordUtils {
         return shuffledPassword;
     }
 
-    std::string hyperShufflePassword(const std::string& password, int length = Constants::HYPER_SHUFFLE_ITER) {
+    std::string hyperShufflePassword(const std::string& password, int times) {
         SodiumURBG rng;
         std::string shuffledPassword = password;
 
         // Shuffle the password multiple times for better randomness
-        for (int i = 0; i < length; ++i) {
+        for (int i = 0; i < times; ++i) {
             shuffledPassword = shufflePassword(shuffledPassword);
         }
 
         return shuffledPassword;
     }
 
-    void enforceCharacterSets(std::string& password, const Types::Preferences& preferences) {
+    void enforceCharacterSets(std::string& password, const Preferences& preferences) {
             std::vector<int> positions;
             for (int i = 0; i < password.length(); ++i) positions.push_back(i);
 
@@ -178,7 +174,7 @@ namespace PasswordUtils {
 
     std::string randomPasswordGenerator(int length, const std::string& usedCharacters) {
 
-        int partCount = selectPartCount(length);
+        int partCount = calculatePartCount(length);
         std::vector<std::string> subPasswords = createSubPasswords(length, partCount, usedCharacters);
         std::vector<int> subLengths = randomizeSubPasswordPartsLengths(length, partCount);
         std::vector<std::string> finalSubPasswords = cutSubPasswordsToSubLengths(subPasswords, subLengths);
@@ -192,7 +188,7 @@ namespace PasswordUtils {
         return shuffledPassword;
     }
 
-    std::string generatePassword(int length, const Types::Preferences& preferences) {
+    std::string generatePassword(const Preferences& preferences) {
         // Create the selected character sets based on user preferences
         std::string usedCharacters = createSelectedCharsets(preferences);
         
@@ -202,14 +198,14 @@ namespace PasswordUtils {
         }
 
         // Generate the password using the selected character sets
-        std::string generatedPassword = randomPasswordGenerator(length, usedCharacters);
+        std::string generatedPassword = randomPasswordGenerator(preferences.passwordLength, usedCharacters);
         // If enforcing selected character sets, ensure at least one character from each set is included
         if (preferences.enforceSelectedCharsets) {
             enforceCharacterSets(generatedPassword, preferences);
         }
 
         // Shuffle the final password for additional randomness
-        std::string finalPassword = hyperShufflePassword(generatedPassword);
+        std::string finalPassword = hyperShufflePassword(generatedPassword, 10);
 
         return finalPassword;
     }
@@ -225,10 +221,10 @@ namespace PasswordUtils {
         
         //calculate range
         int range = 0;
-        if(ensureCharSet(CharSets::lowercase)) range += strlen(CharSets::lowercase);
-        if(ensureCharSet(CharSets::uppercase)) range += strlen(CharSets::uppercase);
-        if(ensureCharSet(CharSets::numbers)) range += strlen(CharSets::numbers);
-        if(ensureCharSet(CharSets::symbols)) range += strlen(CharSets::symbols);
+        if(ensureCharSet(CharSets::lowercase)) range += CharSets::lowercase.length();
+        if(ensureCharSet(CharSets::uppercase)) range += CharSets::uppercase.length();
+        if(ensureCharSet(CharSets::numbers)) range += CharSets::numbers.length();
+        if(ensureCharSet(CharSets::symbols)) range += CharSets::symbols.length();
 
         if (range == 0) return 0.0;
 
@@ -236,12 +232,12 @@ namespace PasswordUtils {
         return password.length() * std::log2(range);
     }
 
-    std::string entropyLevel(const double entropy) {
-        if (entropy < Constants::veryLowEntropyUpLevel) return Texts::EntropyLevel::TEXT_VERY_LOW;
-        else if (entropy < Constants::lowEntropyUpLevel) return Texts::EntropyLevel::TEXT_LOW;
-        else if (entropy < Constants::mediumEntropyUpLevel) return Texts::EntropyLevel::TEXT_MEDIUM;
-        else if (entropy < Constants::highEntropyUpLevel) return Texts::EntropyLevel::TEXT_HIGH;
-        else return Texts::EntropyLevel::TEXT_VERY_HIGH;
+    int entropyLevel(const double entropy) {
+        if (entropy < 28) return 1; // Very Low
+        else if (entropy < 56) return 2; // Low
+        else if (entropy < 78) return 3; // Medium
+        else if (entropy < 128) return 4; // High
+        else return 5; // Very High
     }
 
 }

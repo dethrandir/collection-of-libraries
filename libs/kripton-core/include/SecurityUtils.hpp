@@ -3,6 +3,8 @@
 
 #pragma once
 
+#include <string>
+
 namespace SecurityUtils {
     // Securely erase the contents of a string from memory
     void secure_erase(std::string& str) noexcept;
