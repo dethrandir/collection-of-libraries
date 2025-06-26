@@ -1,3 +1,6 @@
+![C++](https://img.shields.io/badge/code-C++-blue.svg)
+![CMake](https://img.shields.io/badge/build-CMake-darkblue.svg)
+
 # cliopatra
 
 A lightweight and customizable C++ command-line argument parser.
