@@ -33,61 +33,27 @@ int main(int argc, char** argv) {
     cliopatra.addOption("i", "integer", Cliopatra::Option::int_o);
     cliopatra.addOption("d", "double", Cliopatra::Option::double_o);
     cliopatra.addOption("c", "char", Cliopatra::Option::char_o);
-    cliopatra.addOption("ms", "multi_string", Cliopatra::Option::multi_string_o);
-    cliopatra.addOption("mb", "multi_bool", Cliopatra::Option::multi_bool_o);
-    cliopatra.addOption("mi", "multi_int", Cliopatra::Option::multi_int_o);
-    cliopatra.addOption("md", "multi_double", Cliopatra::Option::multi_double_o);
-    cliopatra.addOption("mc", "multi_char", Cliopatra::Option::multi_char_o);
 
     auto parsed = cliopatra.parse(argc, argv);
-    std::cout << "[DEBUG] Parsed map size: " << parsed.size() << std::endl;
     for (const auto& option : parsed) {
-        std::cout << "[DEBUG] Key: " << option.first << std::endl;
         const auto& key = option.first;
         const auto& value = option.second;
-        std::cout << "Option: " << key << " = ";
-        std::visit([](const auto& val) {
+        // output only basic types, skip multi-value types
+        // std::visit is used to handle the variant type and print the value
+        // Note: This will only print the value if it is one of the basic types
+        // If you want to handle multi-value types, try multi_example.cpp
+        std::visit([&key](const auto& val) {
             using T = std::decay_t<decltype(val)>;
-            if constexpr (std::is_same_v<T, std::vector<std::string>>) {
-                std::cout << "[";
-                for (size_t i = 0; i < val.size(); ++i) {
-                    std::cout << val[i];
-                    if (i + 1 < val.size()) std::cout << ", ";
-                }
-                std::cout << "]";
-            } else if constexpr (std::is_same_v<T, std::vector<bool>>) {
-                std::cout << "[";
-                for (size_t i = 0; i < val.size(); ++i) {
-                    std::cout << (val[i] ? "true" : "false");
-                    if (i + 1 < val.size()) std::cout << ", ";
-                }
-                std::cout << "]";
-            } else if constexpr (std::is_same_v<T, std::vector<int>>) {
-                std::cout << "[";
-                for (size_t i = 0; i < val.size(); ++i) {
-                    std::cout << val[i];
-                    if (i + 1 < val.size()) std::cout << ", ";
-                }
-                std::cout << "]";
-            } else if constexpr (std::is_same_v<T, std::vector<double>>) {
-                std::cout << "[";
-                for (size_t i = 0; i < val.size(); ++i) {
-                    std::cout << val[i];
-                    if (i + 1 < val.size()) std::cout << ", ";
-                }
-                std::cout << "]";
-            } else if constexpr (std::is_same_v<T, std::vector<char>>) {
-                std::cout << "[";
-                for (size_t i = 0; i < val.size(); ++i) {
-                    std::cout << "'" << val[i] << "'";
-                    if (i + 1 < val.size()) std::cout << ", ";
-                }
-                std::cout << "]";
-            } else {
-                std::cout << val;
+            if constexpr (
+                std::is_same_v<T, bool> ||
+                std::is_same_v<T, std::string> ||
+                std::is_same_v<T, int> ||
+                std::is_same_v<T, double> ||
+                std::is_same_v<T, char>
+            ) {
+                std::cout << "Option: " << key << " = " << val << std::endl;
             }
         }, value);
-        std::cout << std::endl;
     }
     return 0;
 }
