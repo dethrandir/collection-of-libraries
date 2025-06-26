@@ -98,6 +98,67 @@ Cliopatra::ParsedMap Cliopatra::parse(int argc, char** argv) {
                             i++;
                         }
                         break;
+                    case Option::multi_string_o: {
+                        std::vector<std::string> values;
+                        if (hasEquals) {
+                            values.push_back(value);
+                        }
+                        int j = i + 1;
+                        while (j < argc) {
+                            std::string nextArg = argv[j];
+                            // stop if the next argument is a flag or another option
+                            if (nextArg.rfind("-", 0) == 0) break;
+                            bool isKnownFlag = false;
+                            for (const auto& opt : options) {
+                                auto flags = getPossibleFlags(opt);
+                                if (std::find(flags.begin(), flags.end(), nextArg) != flags.end()) {
+                                    isKnownFlag = true;
+                                    break;
+                                }
+                            }
+                            if (isKnownFlag) break;
+                            values.push_back(nextArg);
+                            j++;
+                        }
+                        if (!values.empty()) {
+                            results[key] = values;
+                            i = j - 1;
+                        } else {
+                            results[key] = std::vector<std::string>{};
+                        }
+                        break;
+                    }
+
+                    case Option::multi_bool_o: {
+                        std::vector<bool> boolValues;
+                        if (hasEquals) {
+                            boolValues.push_back(parseBool(value, true));
+                        }
+                        int j = i + 1;
+                        while (j < argc) {
+                            std::string nextArg = argv[j];
+                            // stop if the next argument starts with a dash or is a known flag
+                            if (nextArg.rfind("-", 0) == 0) break;
+                            bool isKnownFlag = false;
+                            for (const auto& opt : options) {
+                                auto flags = getPossibleFlags(opt);
+                                if (std::find(flags.begin(), flags.end(), nextArg) != flags.end()) {
+                                    isKnownFlag = true;
+                                    break;
+                                }
+                            }
+                            if (isKnownFlag) break;
+                            boolValues.push_back(parseBool(nextArg, true));
+                            j++;
+                        }
+                        if (!boolValues.empty()) {
+                            results[key] = boolValues;
+                            i = j - 1;
+                        } else {
+                            results[key] = std::vector<bool>{};
+                        }
+                        break;
+                    }
                 }
             }
         }

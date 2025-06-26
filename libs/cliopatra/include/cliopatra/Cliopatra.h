@@ -30,6 +30,9 @@ public:
         int_o,     // Integer value
         double_o,  // Double/float value
         char_o,    // Single character value
+        multi_string_o, // Multiple string values (not implemented yet)
+        multi_bool_o // Multiple boolean values (not implemented yet)
+        // Add more types as needed
     };
 
     // Structure to hold option metadata
@@ -44,7 +47,7 @@ public:
     // Add a new option definition
     void addOption(std::string shortName, std::string name, Option opt);
     // Variant type for parsed values
-    using parsedValue = std::variant<bool, std::string, int, double, char>;
+    using parsedValue = std::variant<bool, std::string, int, double, char, std::vector<std::string>, std::vector<bool>>;
     // Map type for parsed results: option name -> value
     using ParsedMap = std::map<std::string, parsedValue>;
     // Parse command-line arguments

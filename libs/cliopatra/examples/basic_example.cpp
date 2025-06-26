@@ -33,12 +33,36 @@ int main(int argc, char** argv) {
     cliopatra.addOption("i", "integer", Cliopatra::Option::int_o);
     cliopatra.addOption("d", "double", Cliopatra::Option::double_o);
     cliopatra.addOption("c", "char", Cliopatra::Option::char_o);
+    cliopatra.addOption("m", "multi_string", Cliopatra::Option::multi_string_o);
+    cliopatra.addOption("b", "multi_bool", Cliopatra::Option::multi_bool_o);
 
-    for (const auto& option : cliopatra.parse(argc, argv)) {
+    auto parsed = cliopatra.parse(argc, argv);
+    std::cout << "[DEBUG] Parsed map size: " << parsed.size() << std::endl;
+    for (const auto& option : parsed) {
+        std::cout << "[DEBUG] Key: " << option.first << std::endl;
         const auto& key = option.first;
         const auto& value = option.second;
         std::cout << "Option: " << key << " = ";
-        std::visit([](const auto& val) { std::cout << val; }, value);
+        std::visit([](const auto& val) {
+            using T = std::decay_t<decltype(val)>;
+            if constexpr (std::is_same_v<T, std::vector<std::string>>) {
+                std::cout << "[";
+                for (size_t i = 0; i < val.size(); ++i) {
+                    std::cout << val[i];
+                    if (i + 1 < val.size()) std::cout << ", ";
+                }
+                std::cout << "]";
+            } else if constexpr (std::is_same_v<T, std::vector<bool>>) {
+                std::cout << "[";
+                for (size_t i = 0; i < val.size(); ++i) {
+                    std::cout << (val[i] ? "true" : "false");
+                    if (i + 1 < val.size()) std::cout << ", ";
+                }
+                std::cout << "]";
+            } else {
+                std::cout << val;
+            }
+        }, value);
         std::cout << std::endl;
     }
     return 0;
