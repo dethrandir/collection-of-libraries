@@ -23,7 +23,7 @@
  * Output: std::visit is used to print the value inside the variant automatically.
  */
 
-#include "../include/Cliopatra.h"
+#include "../include/cliopatra/Cliopatra.h"
 #include <iostream>
 
 int main(int argc, char** argv) {
