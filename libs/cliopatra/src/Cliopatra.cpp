@@ -1,6 +1,9 @@
+#include "../include/Cliopatra.h"
+#include <algorithm>
 #include <string>
 #include <vector>
-#include <algorithm>
+#include <variant>
+#include <map>
 
 class Cliopatra {
 
@@ -37,42 +40,78 @@ public:
         options.push_back(data);
     }
 
-    auto parse(int argc, char** argv) {
+    using parsedValue = std::variant<bool, std::string, int, double, char>;
+    using ParsedMap = std::map<std::string, parsedValue>;
+
+    ParsedMap parse(int argc, char** argv) {
         this->argc = argc;
         this->argv = argv;
 
-        // Here you would implement the logic to parse the command line arguments
-        // and populate the options vector based on the provided arguments.
+        ParsedMap results;
 
         for (int i = 0; i < argc; i++){
-            auto arg = argv[i];
+            std::string arg = argv[i];
+            std::string value;
+            bool hasEquals = false;
+            size_t eqPos = arg.find('=');
+            if ((arg.rfind("--", 0) == 0 || arg.rfind("-", 0) == 0) && eqPos != std::string::npos) {
+                value = arg.substr(eqPos + 1);
+                arg = arg.substr(0, eqPos);
+                hasEquals = true;
+            }
 
             for (const auto& option : options) {
                 auto possibleFlags = getPossibleFlags(option);
                 if (std::find(possibleFlags.begin(), possibleFlags.end(), arg) != possibleFlags.end()) {
-                    // Handle the option based on its type
+                    std::string key = option.name;
                     switch (option.type) {
                         case Option::bool_o:
-                            // Handle boolean option
-                            
+                            if (hasEquals) {
+                                results[key] = parseBool(value, true);
+                            } else if (i + 1 < argc && argv[i + 1][0] != '-') {
+                                results[key] = parseBool(argv[i + 1], true);
+                                i++;
+                            } else {
+                                results[key] = true;
+                            }
                             break;
                         case Option::string_o:
-                            // Handle string option
+                            if (hasEquals) {
+                                results[key] = value;
+                            } else if (i + 1 < argc) {
+                                results[key] = std::string(argv[i + 1]);
+                                i++;
+                            }
                             break;
                         case Option::int_o:
-                            // Handle integer option
+                            if (hasEquals) {
+                                results[key] = std::stoi(value);
+                            } else if (i + 1 < argc) {
+                                results[key] = std::stoi(argv[i + 1]);
+                                i++;
+                            }
                             break;
                         case Option::double_o:
-                            // Handle double option
+                            if (hasEquals) {
+                                results[key] = std::stod(value);
+                            } else if (i + 1 < argc) {
+                                results[key] = std::stod(argv[i + 1]);
+                                i++;
+                            }
                             break;
                         case Option::char_o:
-                            // Handle char option
+                            if (hasEquals && !value.empty()) {
+                                results[key] = value[0];
+                            } else if (i + 1 < argc) {
+                                results[key] = argv[i + 1][0];
+                                i++;
+                            }
                             break;
                     }
                 }
             }
         }
-
+        return results;
     }
 
 private:
