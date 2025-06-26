@@ -5,5 +5,6 @@ set(CMAKE_CXX_STANDARD 17)
 
 include_directories(include)
 
-add_executable(cliopatra src/Cliopatra.cpp)
-add_executable(basic_example examples/basic_example.cpp src/Cliopatra.cpp)
+add_library(cliopatra STATIC src/Cliopatra.cpp)
+add_executable(basic_example examples/basic_example.cpp)
+target_link_libraries(basic_example PRIVATE cliopatra)
