@@ -18,8 +18,7 @@ void Cliopatra::addOption(std::string shortName, std::string name, Option opt){
 }
 
 Cliopatra::ParsedMap Cliopatra::parse(int argc, char** argv) {
-    this->argc = argc;
-    this->argv = argv;
+
 
     ParsedMap results;
 
@@ -34,6 +33,15 @@ Cliopatra::ParsedMap Cliopatra::parse(int argc, char** argv) {
             hasEquals = true;
         }
 
+    bool isNextLikelyAFlag = false;
+        if (i + 1 < argc) {
+            std::string next = argv[i + 1];
+            for (const auto& opt : options) {
+                if (next == opt.name || next == opt.shortName)
+                    isNextLikelyAFlag = true;
+        }
+}
+
         for (const auto& option : options) {
             auto possibleFlags = getPossibleFlags(option);
             if (std::find(possibleFlags.begin(), possibleFlags.end(), arg) != possibleFlags.end()) {
@@ -42,7 +50,7 @@ Cliopatra::ParsedMap Cliopatra::parse(int argc, char** argv) {
                     case Option::bool_o:
                         if (hasEquals) {
                             results[key] = parseBool(value, true);
-                        } else if (i + 1 < argc && argv[i + 1][0] != '-') {
+                        } else if (i + 1 < argc && argv[i + 1][0] != '-' && !isNextLikelyAFlag) {
                             results[key] = parseBool(argv[i + 1], true);
                             i++;
                         } else {
@@ -52,15 +60,17 @@ Cliopatra::ParsedMap Cliopatra::parse(int argc, char** argv) {
                     case Option::string_o:
                         if (hasEquals) {
                             results[key] = value;
-                        } else if (i + 1 < argc) {
+
+                        }else if (i + 1 < argc && argv[i + 1][0] != '-' && !isNextLikelyAFlag) {
                             results[key] = std::string(argv[i + 1]);
                             i++;
                         }
+
                         break;
                     case Option::int_o:
                         if (hasEquals) {
                             results[key] = std::stoi(value);
-                        } else if (i + 1 < argc) {
+                        } else if (i + 1 < argc && argv[i + 1][0] != '-' && !isNextLikelyAFlag) {
                             results[key] = std::stoi(argv[i + 1]);
                             i++;
                         }
@@ -68,7 +78,7 @@ Cliopatra::ParsedMap Cliopatra::parse(int argc, char** argv) {
                     case Option::double_o:
                         if (hasEquals) {
                             results[key] = std::stod(value);
-                        } else if (i + 1 < argc) {
+                        } else if (i + 1 < argc && argv[i + 1][0] != '-' && !isNextLikelyAFlag) {
                             results[key] = std::stod(argv[i + 1]);
                             i++;
                         }
@@ -76,7 +86,7 @@ Cliopatra::ParsedMap Cliopatra::parse(int argc, char** argv) {
                     case Option::char_o:
                         if (hasEquals && !value.empty()) {
                             results[key] = value[0];
-                        } else if (i + 1 < argc) {
+                        } else if (i + 1 < argc && argv[i + 1][0] != '-' && !isNextLikelyAFlag) {
                             results[key] = argv[i + 1][0];
                             i++;
                         }
