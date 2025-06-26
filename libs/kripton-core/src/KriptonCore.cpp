@@ -8,8 +8,18 @@
 
 namespace KriptonCore {
 
+namespace {
+    // Static guard for sodium_init
+    void ensureSodiumInitialized() {
+        static bool initialized = (sodium_init() >= 0);
+        if (!initialized) {
+            throw std::runtime_error("libsodium initialization failed!");
+        }
+    }
+}
 
 std::string KriptonCore::generatePassword(size_t length, const std::string& charset) {
+    ensureSodiumInitialized();
     if (length == 0 || charset.empty()) {
         throw std::invalid_argument("Length must be greater than 0 and charset must not be empty.");
     }
@@ -25,32 +35,36 @@ std::string KriptonCore::generatePassword(size_t length, const std::string& char
 }
 
 std::string KriptonCore::generatePassword(Preferences& preferences) {
-    
+    ensureSodiumInitialized();
     return PasswordUtils::generatePassword(preferences);
 }
 
 std::string KriptonCore::generateRawString(size_t length) {
-    
+    ensureSodiumInitialized();
     return PasswordUtils::generateRawString(length);
 }
 
 
 double KriptonCore::calculateEntropy(const std::string& password) {
+    ensureSodiumInitialized();
     return EntropyUtils::calculateEntropy(password);
 
 }
 
 int KriptonCore::calculateEntropySecurityLevel(const double entropy) {
+    ensureSodiumInitialized();
     return EntropyUtils::entropyLevel(entropy);
 }
 
 int KriptonCore::calculateEntropySecurityLevel(const std::string& password) {
+    ensureSodiumInitialized();
     double entropy = EntropyUtils::calculateEntropy(password);
     return EntropyUtils::entropyLevel(entropy);
 
 }
 
 void KriptonCore::secureErase(std::string& str) {
+    ensureSodiumInitialized();
     SecurityUtils::secure_erase(str);
     str.clear(); // Clear the string after secure erase
 }
