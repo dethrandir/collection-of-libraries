@@ -210,34 +210,16 @@ using Preferences = KriptonCore::KriptonCore::Preferences;
         return finalPassword;
     }
 
+    std::string generateRawString(size_t length) {
+        std::string result;
+        std::string charset = CharSets::lowercase + CharSets::uppercase + CharSets::numbers + CharSets::symbols;
 
-    //password entropy calculator
-    double calculateEntropy(std::string& password){
+        // Generate a pure string of the specified length
+        for (size_t i = 0; i < length; ++i) {
+            char c = charset[randombytes_uniform(charset.length())];
+            result += c;
+        }
 
-        //predefine
-        auto ensureCharSet = [&](const std::string& charset) {
-            return password.find_first_of(charset) != std::string::npos;
-        };
-        
-        //calculate range
-        int range = 0;
-        if(ensureCharSet(CharSets::lowercase)) range += CharSets::lowercase.length();
-        if(ensureCharSet(CharSets::uppercase)) range += CharSets::uppercase.length();
-        if(ensureCharSet(CharSets::numbers)) range += CharSets::numbers.length();
-        if(ensureCharSet(CharSets::symbols)) range += CharSets::symbols.length();
-
-        if (range == 0) return 0.0;
-
-        //calculate entropy and return
-        return password.length() * std::log2(range);
+        return result;
     }
-
-    int entropyLevel(const double entropy) {
-        if (entropy < 28) return 1; // Very Low
-        else if (entropy < 56) return 2; // Low
-        else if (entropy < 78) return 3; // Medium
-        else if (entropy < 128) return 4; // High
-        else return 5; // Very High
-    }
-
 }
