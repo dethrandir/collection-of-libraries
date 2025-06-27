@@ -2,7 +2,6 @@
 #pragma once
 
 #include <string>
-#include "../include/Types.hpp"
 #include "../include/Charsets.hpp"
 #include "../include/KriptonCore.hpp"
 #include <vector>

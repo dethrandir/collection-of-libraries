@@ -70,21 +70,13 @@ using Preferences = KriptonCore::KriptonCore::Preferences;
 
 
     std::vector<int> randomizeSubPasswordPartsLengths(int length, int partCount) {
-        std::vector<int> randomLengths(partCount);
-        int remainingLength = length - partCount * 4; // Subtract min per part
-
-        for(int i = 0; i < partCount -1; i++) {
-            randomLengths[i] = randombytes_uniform(remainingLength + 1);
-            remainingLength -= randomLengths[i];
+        std::vector<int> lengths(partCount, 1);
+        int remaining = length - partCount;
+        for (int i = 0; i < remaining; ++i) {
+            int index = randombytes_uniform(partCount);
+            lengths[index]++;
         }
-
-        randomLengths[partCount -1] = remainingLength; // Add the last part to fill the remaining length
-
-        for(int i = 0; i < partCount; i++){
-            randomLengths[i] += 4; // Ensure each part has at least min per part
-        }
-
-        return randomLengths;
+        return lengths;
     }
 
     std::string randomlyCutStringToLength(const std::string& str, int length){
@@ -173,17 +165,43 @@ using Preferences = KriptonCore::KriptonCore::Preferences;
     }
 
     std::string randomPasswordGenerator(int length, const std::string& usedCharacters) {
+        std::cout << "[DEBUG] randomPasswordGenerator called with length=" << length << ", usedCharacters.size()=" << usedCharacters.size() << std::endl;
+        if (length <= 0) {
+            std::cout << "[ERROR] Invalid length: " << length << std::endl;
+            return "";
+        }
+        if (usedCharacters.empty()) {
+            std::cout << "[ERROR] usedCharacters is empty!" << std::endl;
+            return "";
+        }
 
         int partCount = calculatePartCount(length);
+        std::cout << "[DEBUG] partCount=" << partCount << std::endl;
         std::vector<std::string> subPasswords = createSubPasswords(length, partCount, usedCharacters);
+
+        int totalSubLength = 0;
+        for (const auto& subPassword : subPasswords) {
+            totalSubLength += subPassword.length();
+        }
+        std::cout << "[DEBUG] totalSubLength=" << totalSubLength << std::endl;
+
         std::vector<int> subLengths = randomizeSubPasswordPartsLengths(length, partCount);
+        std::cout << "[DEBUG] subLengths: ";
+        for (auto l : subLengths) std::cout << l << " ";
+        std::cout << std::endl;
+
         std::vector<std::string> finalSubPasswords = cutSubPasswordsToSubLengths(subPasswords, subLengths);
+        int totalFinalSubLength = 0;
+        for (const auto& subPassword : finalSubPasswords) {
+            totalFinalSubLength += subPassword.length();
+        }
+        std::cout << "[DEBUG] totalFinalSubLength=" << totalFinalSubLength << std::endl;
 
-        // Merge the final sub-passwords into a single password
         std::string mergedPassword = mergeSubPasswords(finalSubPasswords);
+        std::cout << "[DEBUG] mergedPassword.length()=" << mergedPassword.length() << std::endl;
 
-        // Shuffle the merged password for added security
         std::string shuffledPassword = shufflePassword(mergedPassword);
+        std::cout << "[DEBUG] shuffledPassword.length()=" << shuffledPassword.length() << std::endl;
 
         return shuffledPassword;
     }

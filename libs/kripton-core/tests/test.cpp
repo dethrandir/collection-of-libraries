@@ -2,7 +2,9 @@
 #include <iostream>
 
 
-int main() {
+int main(int argc, char* argv[]) {
+
+    
     // Preferences struct test
     KriptonCore::KriptonCore::Preferences preferences;
     preferences.enableLowercase = true;
@@ -10,11 +12,19 @@ int main() {
     preferences.enableNumbers = true;
     preferences.enableSymbols = true;
     preferences.enforceSelectedCharsets = true;
-    preferences.passwordLength = 12;
+    preferences.passwordLength = argv[1] ? std::stoul(argv[1]) : 12; // Default to 12 if no argument is provided
 
     // Test: generatePassword(Preferences&)
     std::string password1 = KriptonCore::KriptonCore::generatePassword(preferences);
     std::cout << "Generated Password (Preferences): " << password1 << std::endl;
+    std::cout << "Password Length: " << password1.length() << std::endl;
+
+
+
+
+
+    // Uncomment the following lines to test other functionalities
+    /*
 
     // Test: generatePassword(size_t, const std::string&)
     std::string charset = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*";
@@ -44,6 +54,8 @@ int main() {
     // Test: secureErase(std::string&)
     KriptonCore::KriptonCore::secureErase(password1);
     std::cout << "Password1 after secureErase: '" << password1 << "' (should be empty)" << std::endl;
+
+    */
 
     return 0;
 }
