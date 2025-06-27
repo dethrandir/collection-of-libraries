@@ -1,3 +1,0 @@
-/home/erka/Belgeler/projects/kripton-core/tests/CMakeFiles/kriptoncore.dir
-/home/erka/Belgeler/projects/kripton-core/tests/CMakeFiles/edit_cache.dir
-/home/erka/Belgeler/projects/kripton-core/tests/CMakeFiles/rebuild_cache.dir
