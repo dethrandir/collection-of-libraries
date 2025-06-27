@@ -1,6 +1,6 @@
 // src/PasswordUtils.cpp
-#include "../include/PasswordUtils.hpp"
 #include <sodium.h>
+#include "../include/PasswordUtils.hpp"
 #include <cmath>
 #include <algorithm>
 #include <vector>
@@ -164,7 +164,9 @@ using Preferences = KriptonCore::KriptonCore::Preferences;
             if (preferences.enableSymbols) ensureCharSet(CharSets::symbols);
     }
 
-    std::string randomPasswordGenerator(int length, const std::string& usedCharacters) {
+    // DEBUG:
+    /*
+    std::string randomPasswordGenerator_debug(int length, const std::string& usedCharacters) {
         std::cout << "[DEBUG] randomPasswordGenerator called with length=" << length << ", usedCharacters.size()=" << usedCharacters.size() << std::endl;
         if (length <= 0) {
             std::cout << "[ERROR] Invalid length: " << length << std::endl;
@@ -203,6 +205,21 @@ using Preferences = KriptonCore::KriptonCore::Preferences;
         std::string shuffledPassword = shufflePassword(mergedPassword);
         std::cout << "[DEBUG] shuffledPassword.length()=" << shuffledPassword.length() << std::endl;
 
+        return shuffledPassword;
+    }
+    */
+
+    // Main password generation function
+    std::string randomPasswordGenerator(int length, const std::string& usedCharacters) {
+        if (length <= 0 || usedCharacters.empty()) {
+            return "";
+        }
+        int partCount = calculatePartCount(length);
+        std::vector<std::string> subPasswords = createSubPasswords(length, partCount, usedCharacters);
+        std::vector<int> subLengths = randomizeSubPasswordPartsLengths(length, partCount);
+        std::vector<std::string> finalSubPasswords = cutSubPasswordsToSubLengths(subPasswords, subLengths);
+        std::string mergedPassword = mergeSubPasswords(finalSubPasswords);
+        std::string shuffledPassword = shufflePassword(mergedPassword);
         return shuffledPassword;
     }
 

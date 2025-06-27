@@ -1,0 +1,2 @@
+/usr/bin/ar qc libkriptoncore.a CMakeFiles/kriptoncore.dir/src/KriptonCore.cpp.o CMakeFiles/kriptoncore.dir/src/PasswordUtils.cpp.o CMakeFiles/kriptoncore.dir/src/SecurityUtils.cpp.o CMakeFiles/kriptoncore.dir/src/EntropyUtils.cpp.o
+/usr/bin/ranlib libkriptoncore.a

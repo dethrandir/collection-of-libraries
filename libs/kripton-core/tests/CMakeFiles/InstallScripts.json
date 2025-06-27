@@ -1,0 +1,7 @@
+{
+	"InstallScripts" : 
+	[
+		"/home/erka/Belgeler/projects/kripton-core/tests/cmake_install.cmake"
+	],
+	"Parallel" : false
+}
