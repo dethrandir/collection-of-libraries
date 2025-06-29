@@ -11,6 +11,8 @@
 
 #include "../include/StringUtils.hpp"
 
+namespace FileUtils 
+{
 
 bool checkDirectory(std::filesystem::path checkPath){
     return std::filesystem::exists(checkPath);
@@ -93,4 +95,6 @@ bool parseFiles(const std::string& path, std::unordered_map<std::string, std::un
     }
 
     return true;
+}
+
 }

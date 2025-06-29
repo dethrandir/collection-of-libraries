@@ -7,6 +7,9 @@
 #include <unordered_map>
 #include <vector>
 
+namespace StringUtils 
+{
+    
 std::string trim(const std::string& s) {
     size_t start = s.find_first_not_of(" \t\n\r");
     size_t end = s.find_last_not_of(" \t\n\r");
@@ -38,4 +41,6 @@ void parseLines(const std::vector<std::string>& lines, std::unordered_map<std::s
     for(size_t i = 0; i < lines.size(); i++){
         parseLine(lines[i], locale);
     }
+}
+
 }
