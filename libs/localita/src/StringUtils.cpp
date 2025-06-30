@@ -17,12 +17,18 @@ std::string trim(const std::string& s) {
     return (start == std::string::npos) ? "" : s.substr(start, end - start + 1);
 }
 
+std::string stripQuotesIfWrapped(const std::string& s) {
+    if (s.length() >= 2 && s.front() == '"' && s.back() == '"') {
+        return s.substr(1, s.length() - 2);
+    }
+    return s;
+}
 
 void parseLine(const std::string& line, std::unordered_map<std::string, std::string>& locale) {
     const char COMMENT = '#';
     const char PARSER = '=';
 
-    if (line.empty() || line[0] == COMMENT) return;
+    if (line.empty() || line[0] == COMMENT || line[0] == '[') return;
 
     size_t parserPos = line.find(PARSER);
 
@@ -32,9 +38,8 @@ void parseLine(const std::string& line, std::unordered_map<std::string, std::str
     std::string textValue = line.substr(parserPos + 1);
 
    
-    locale[trim(textName)] = trim(textValue);
+    locale[trim(textName)] = stripQuotesIfWrapped(trim(textValue));
 }
-
 
 void parseLines(const std::vector<std::string>& lines, std::unordered_map<std::string, std::string>& locale){
 

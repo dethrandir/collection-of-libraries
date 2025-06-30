@@ -15,8 +15,9 @@ add_library(localita
 )
 
 
-add_executable(test_fileutils tests/test_fileutils.cpp)
-target_link_libraries(test_fileutils localita)
+#add_executable(test_fileutils tests/test_fileutils.cpp)
+add_executable(test_all tests/test_all.cpp)
+target_link_libraries(test_all localita)
 
 
 enable_testing()

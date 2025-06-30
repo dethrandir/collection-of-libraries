@@ -7,7 +7,7 @@
 #include "../include/FileUtils.hpp"
 
 int main() {
-    std::string path = "./locales";  // senin locale dosyalarını koyduğun klasör
+    std::string path = "../locales";  // senin locale dosyalarını koyduğun klasör
 
     // locales -> { dosya_adı : { anahtar : değer } }
     std::unordered_map<std::string, std::unordered_map<std::string, std::string>> locales;
