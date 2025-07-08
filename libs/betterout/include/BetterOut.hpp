@@ -200,11 +200,19 @@ public:
         return isLoggingEnabled;
     }
 
+    void enableColors() {
+        this->isColorsEnabled = true;
+    }
+    void disableColors() {
+        this->isColorsEnabled = false;
+    }
 
 
 private:
 
     bool isLoggingEnabled;
+    bool isColorsEnabled;
+
     std::string path;
     std::string currentLogFile;
 
@@ -251,12 +259,21 @@ private:
         std::cout << colorCode << str << resetCode;
         if (endLine) std::cout << std::endl;
     }
+    void printOtherRaw(const std::string& str, bool endLine=true) {
+        std::cout << str;
+        if (endLine) std::cout << std::endl;
+    }
     void printError(const std::string& str, Color color, bool endLine=true) {
         std::string colorCode = "\033[" + std::to_string(static_cast<int>(color)) + "m";
         std::string resetCode = "\033[" + std::to_string(static_cast<int>(Color::Reset)) + "m";
-        std::cout << colorCode << str << resetCode;
+        std::cerr << colorCode << str << resetCode;
         if (endLine) std::cout << std::endl;
     }
+    void printErrorRaw(const std::string& str, bool endLine=true) {
+        std::cerr << str;
+        if (endLine) std::cerr << std::endl;
+    }
+
 
     void addLog(const Log& log) {
         std::string outputType;
