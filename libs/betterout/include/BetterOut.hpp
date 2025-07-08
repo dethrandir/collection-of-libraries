@@ -26,8 +26,6 @@ class BetterOut {
 public:
 
     enum class Color {
-        Default = 37,
-        
         Reset = 0,
         Black = 30,
         Red = 31,
@@ -55,6 +53,8 @@ public:
         Output = 4,
         ImportantOutput = 5
     };
+
+    enum class ThemeKey { Error, Warning, Info, Default, ImportantOutput };
 
     BetterOut(bool enableLogging){
         if(enableLogging) {
@@ -149,21 +149,21 @@ public:
 
     }
 
-    void setTheme(std::unordered_map<std::string, Color> colorMap) {
-        if(colorMap.count("Error")) {
-            this->ErrorColor = colorMap["Error"];
+    void setTheme(std::unordered_map<ThemeKey, Color> colorMap) {
+        if(colorMap.count(ThemeKey::Error)) {
+            this->ErrorColor = colorMap[ThemeKey::Error];
         }
-        if(colorMap.count("Warning")) {
-            this->WarningColor = colorMap["Warning"];
+        if(colorMap.count(ThemeKey::Warning)) {
+            this->WarningColor = colorMap[ThemeKey::Warning];
         }
-        if(colorMap.count("Info")) {
-            this->InfoColor = colorMap["Info"];
+        if(colorMap.count(ThemeKey::Info)) {
+            this->InfoColor = colorMap[ThemeKey::Info];
         }
-        if(colorMap.count("Default")) {
-            this->defaultColor = colorMap["Default"];
+        if(colorMap.count(ThemeKey::Default)) {
+            this->defaultColor = colorMap[ThemeKey::Default];
         }
-        if(colorMap.count("ImportantOutput")) {
-            this->ImportantOutputColor = colorMap["ImportantOutput"];
+        if(colorMap.count(ThemeKey::ImportantOutput)) {
+            this->ImportantOutputColor = colorMap[ThemeKey::ImportantOutput];
         }
     }
 
@@ -217,7 +217,7 @@ private:
     std::string path;
     std::string currentLogFile;
 
-    Color defaultColor = Color::Default;
+    Color defaultColor = Color::White;
 
     Color ErrorColor = Color::Red;
     Color WarningColor = Color::Yellow;
