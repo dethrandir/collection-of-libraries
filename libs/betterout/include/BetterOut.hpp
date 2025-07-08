@@ -19,12 +19,15 @@
 #include <ctime>
 #include <algorithm>
 #include <sstream>
+#include <unordered_map>
 
 class BetterOut {
 
 public:
 
     enum class Color {
+        Default = 37,
+        
         Reset = 0,
         Black = 30,
         Red = 31,
@@ -76,6 +79,7 @@ public:
             if(!checkPath(path)) {
                 createLogFile(path);
             }
+            createLogFile(currentLogFile);
             
         }else {
             std::cout << "Not enabled logging but still entered path. Please enable logging if you want to log output." << std::endl;
@@ -96,7 +100,21 @@ public:
 
         output(outputType, str, endLine);
     }
-    void out(bool isImportant, const std::string& str, bool endLine = true, Color color = Color::White) {
+
+    void logRaw(OutputType outputType, const std::string& str) {
+        if (isLoggingEnabled) {
+            auto now = std::chrono::system_clock::now();
+            std::time_t now_time_t = std::chrono::system_clock::to_time_t(now);
+            Log log{outputType, str, now_time_t};
+            addLog(log);
+        }
+    }
+
+
+    void out(bool isImportant, const std::string& str, bool endLine = true) {
+        out(isImportant, str, endLine, defaultColor);
+    }
+    void out(bool isImportant, const std::string& str, bool endLine, Color color) {
         if(isImportant) {
             if(isLoggingEnabled) {
                 auto now = std::chrono::system_clock::now();
@@ -130,6 +148,28 @@ public:
 
     }
 
+    void setTheme(std::unordered_map<std::string, Color> colorMap) {
+        if(colorMap.count("Error")) {
+            this->ErrorColor = colorMap["Error"];
+        }
+        if(colorMap.count("Warning")) {
+            this->WarningColor = colorMap["Warning"];
+        }
+        if(colorMap.count("Info")) {
+            this->InfoColor = colorMap["Info"];
+        }
+        if(colorMap.count("Default")) {
+            this->defaultColor = colorMap["Default"];
+        }
+        if(colorMap.count("ImportantOutput")) {
+            this->defaultColor = colorMap["ImportantOutput"];
+        }
+    }
+
+    void setColor(const Color& color) {
+        this->defaultColor = color;
+    }
+
     void enableLogging() {
         this->isLoggingEnabled = true;
     }
@@ -151,11 +191,29 @@ public:
         return path;
     }
 
+    void clearLog() {
+        std::ofstream ofs(currentLogFile, std::ofstream::out | std::ofstream::trunc);
+        ofs.close();
+    }
+
+    bool isLogging() const {
+        return isLoggingEnabled;
+    }
+
+
+
 private:
 
     bool isLoggingEnabled;
     std::string path;
     std::string currentLogFile;
+
+    Color defaultColor = Color::Default;
+
+    Color ErrorColor = Color::Red;
+    Color WarningColor = Color::Yellow;
+    Color InfoColor = Color::BrightCyan;
+    Color ImportantOutput = Color::BrightMagenta;
 
     struct Log {
         OutputType type;
@@ -163,23 +221,26 @@ private:
         std::time_t timestamp;
     };
 
+    void output(OutputType outputType, const std::string& str, bool endLine) {
+        output(outputType, str, endLine, defaultColor);
+    }
 
-    void output(OutputType outputType, const std::string& str, bool endLine = true, Color color = Color::White) {
+    void output(OutputType outputType, const std::string& str, bool endLine, Color color) {
         switch(outputType) {
             case OutputType::Error:
-                printError(str, Color::Red, endLine);
+                printError(str, ErrorColor, endLine);
                 break;
             case OutputType::Warning:
-                printOther(str, Color::Yellow, endLine);
+                printOther(str, WarningColor, endLine);
                 break;
             case OutputType::Info:
-                printOther(str, Color::BrightCyan, endLine);
+                printOther(str, InfoColor, endLine);
                 break;
             case OutputType::Output:
                 printOther(str, color, endLine);
                 break;
             case OutputType::ImportantOutput:
-                printOther(str, color, endLine);
+                printOther(str, ImportantOutput, endLine);
                 break;
             }
     }
