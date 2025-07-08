@@ -19,6 +19,7 @@
 #include <algorithm>
 #include <sstream>
 #include <unordered_map>
+#include <iomanip>
 
 class BetterOut {
 
@@ -71,7 +72,7 @@ public:
         if(enableLogging) {
             this->isLoggingEnabled = true;
             this->path = path;
-            this->currentLogFile = this-> path + "/log";
+            this->currentLogFile = (std::filesystem::path(path) / "log").string();
             addTimestamp(this->currentLogFile);
             this->currentLogFile += ".txt";
 
@@ -143,7 +144,7 @@ public:
         this->currentLogFile += ".txt";
 
         if(!checkPath(path)) {
-            createLogFile(path);
+            createLogDir(path);
         }
 
     }
@@ -162,7 +163,7 @@ public:
             this->defaultColor = colorMap["Default"];
         }
         if(colorMap.count("ImportantOutput")) {
-            this->defaultColor = colorMap["ImportantOutput"];
+            this->ImportantOutputColor = colorMap["ImportantOutput"];
         }
     }
 
@@ -221,7 +222,7 @@ private:
     Color ErrorColor = Color::Red;
     Color WarningColor = Color::Yellow;
     Color InfoColor = Color::BrightCyan;
-    Color ImportantOutput = Color::BrightMagenta;
+    Color ImportantOutputColor = Color::BrightMagenta;
 
     struct Log {
         OutputType type;
@@ -261,7 +262,7 @@ private:
                 break;
             case OutputType::ImportantOutput:
                 if(isColorsEnabled)
-                    printOther(str, ImportantOutput, endLine);
+                    printOther(str, ImportantOutputColor, endLine);
                 else
                     printOtherRaw(str, endLine);
                 break;
@@ -282,7 +283,7 @@ private:
         std::string colorCode = "\033[" + std::to_string(static_cast<int>(color)) + "m";
         std::string resetCode = "\033[" + std::to_string(static_cast<int>(Color::Reset)) + "m";
         std::cerr << colorCode << str << resetCode;
-        if (endLine) std::cout << std::endl;
+        if (endLine) std::cerr << std::endl;
     }
     void printErrorRaw(const std::string& str, bool endLine=true) {
         std::cerr << str;
@@ -313,7 +314,7 @@ private:
                 outputType = "ImportantOutput";
                 break;
             default:
-                outputType = "Unknown";
+                outputType = "Type" + std::to_string(static_cast<int>(log.type));
         }
 
         message = log.message;
@@ -343,10 +344,10 @@ private:
     }
 
     bool createLogDir(const std::string& path) {
-        return std::filesystem::create_directory(path);
+        return std::filesystem::create_directories(path);
     }
     void createLogFile(const std::string& filePath) {
-        std::ofstream("filePath").close();
+        std::ofstream(filePath).close();
     }
 
     bool writeLogToFile(const std::string& outputType, const std::string& message, const std::string& timestamp) {
@@ -356,8 +357,13 @@ private:
         
         try {
             std::ofstream LogFile(currentLogFile, std::ios::app);
-            LogFile << log;
-            LogFile.close();
+            
+            if(LogFile.is_open()) {
+                LogFile << log;
+                LogFile.close();
+            }else {
+                std::cerr << "Something went wrong while writing logs." << std::endl;
+            }
 
         }catch(...) {
             return false;
