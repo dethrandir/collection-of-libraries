@@ -16,7 +16,6 @@
 #include <filesystem>
 #include <fstream>
 #include <chrono>
-#include <ctime>
 #include <algorithm>
 #include <sstream>
 #include <unordered_map>
@@ -70,14 +69,14 @@ public:
 
     BetterOut(bool enableLogging, const std::string& path){
         if(enableLogging) {
-            BetterOut::isLoggingEnabled = true;
+            this->isLoggingEnabled = true;
             this->path = path;
             this->currentLogFile = this-> path + "/log";
             addTimestamp(this->currentLogFile);
             this->currentLogFile += ".txt";
 
             if(!checkPath(path)) {
-                createLogFile(path);
+                createLogDir(path);
             }
             createLogFile(currentLogFile);
             
@@ -212,7 +211,7 @@ public:
 private:
 
     bool isLoggingEnabled;
-    bool isColorsEnabled;
+    bool isColorsEnabled = false;
 
     std::string path;
     std::string currentLogFile;
@@ -343,8 +342,11 @@ private:
         return std::filesystem::exists(std::filesystem::path(path));
     }
 
-    bool createLogFile(const std::string& path) {
+    bool createLogDir(const std::string& path) {
         return std::filesystem::create_directory(path);
+    }
+    void createLogFile(const std::string& filePath) {
+        std::ofstream("filePath").close();
     }
 
     bool writeLogToFile(const std::string& outputType, const std::string& message, const std::string& timestamp) {
