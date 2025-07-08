@@ -99,6 +99,7 @@ public:
         }
 
         output(outputType, str, endLine);
+        
     }
 
     void logRaw(OutputType outputType, const std::string& str) {
@@ -236,19 +237,34 @@ private:
     void output(OutputType outputType, const std::string& str, bool endLine, Color color) {
         switch(outputType) {
             case OutputType::Error:
-                printError(str, ErrorColor, endLine);
+                if(isColorsEnabled)
+                    printError(str, ErrorColor, endLine);
+                else
+                    printErrorRaw(str, endLine);
                 break;
             case OutputType::Warning:
-                printOther(str, WarningColor, endLine);
+                if(isColorsEnabled)
+                    printOther(str, WarningColor, endLine);
+                else
+                    printOtherRaw(str, endLine);
                 break;
             case OutputType::Info:
-                printOther(str, InfoColor, endLine);
+                if(isColorsEnabled)
+                    printOther(str, InfoColor, endLine);
+                else
+                    printOtherRaw(str, endLine);
                 break;
             case OutputType::Output:
-                printOther(str, color, endLine);
+                if(isColorsEnabled)
+                    printOther(str, color, endLine);
+                else
+                    printOtherRaw(str, endLine);
                 break;
             case OutputType::ImportantOutput:
-                printOther(str, ImportantOutput, endLine);
+                if(isColorsEnabled)
+                    printOther(str, ImportantOutput, endLine);
+                else
+                    printOtherRaw(str, endLine);
                 break;
             }
     }
