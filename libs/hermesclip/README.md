@@ -32,22 +32,22 @@ It allows you to easily **get** and **set** clipboard text on **Linux**, **Windo
 Put the header file in your project, for example libs/hermesclip/hermesclip.hpp
 
 Init hermes to check that everything is okay:
-'''cpp
+```cpp
 if (!HermesClip::InitHermes()) {
     std::cerr << "Can't initialize HermesClip!" << std::endl;
     return 1;
 }
-'''
+```
 
 To get clipboard text, use:
-'''cpp
+```cpp
 HermesClip::getClipboardText()
-'''
+```
 
 To set clipboard text, use:
-'''cpp
+```cpp
 HermesClip::setClipboardText(string)
-'''
+```
 
 
 > ⚠️ On Linux, make sure `xclip` or `wl-clipboard` is installed depending on your session (X11 or Wayland).
