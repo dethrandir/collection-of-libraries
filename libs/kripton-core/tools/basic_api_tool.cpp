@@ -32,9 +32,11 @@ int main(int argc, char** argv) {
         preferences.enableSymbols = false;
     }
 
+    preferences.enforceSelectedCharsets = true;
+
     std::string pw = KriptonCore::KriptonCore::generatePassword(preferences); 
-    std::cout << "PW:" << pw;
-    std::cout << "-E:" << KriptonCore::KriptonCore::calculateEntropy(pw);
+    std::cout << "PW:" << pw << std::endl;
+    std::cout << "E:" << KriptonCore::KriptonCore::calculateEntropy(pw) << std::endl;
 
     return 0;
 }

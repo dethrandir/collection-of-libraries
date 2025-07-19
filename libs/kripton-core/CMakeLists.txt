@@ -26,3 +26,6 @@ target_link_libraries(kriptoncore PUBLIC ${SODIUM_LIBRARIES})
 # Optional: Test executable
 #add_executable(kriptoncore_test tests/test.cpp)
 #target_link_libraries(kriptoncore_test kriptoncore)
+
+add_executable(kripton tools/basic_api_tool.cpp)
+target_link_libraries(kripton kriptoncore)
