@@ -1,15 +1,15 @@
 ![C++](https://img.shields.io/badge/code-C++-blue.svg)
-![CMake](https://img.shields.io/badge/build-CMake-darkblue.svg)
+![Header-Only](https://img.shields.io/badge/build-Header--Only-green.svg)
+![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)
 
 # cliopatra
-
 A lightweight and customizable C++ command-line argument parser.
 Supports booleans, strings, numbers, and multilingual true/false keywords.
 Inspired by Egyptian elegance, built for modern CLI tools.
 → Just call her: CLIopatra 👑
 
 ## Features
-
+- **Header-Only**: No compilation or linking required - just include and use!
 - **Modern C++17**: Uses `std::variant`, `std::map`, and other modern C++ features.
 - **Flexible Option Types**: Supports boolean, string, integer, double, char, and multi-value arguments (multi-string, multi-bool, multi-int, multi-double, multi-char).
 - **Short & Long Flags**: Use `-v` or `--verbose`, `-n` or `--name`, etc.
@@ -18,9 +18,8 @@ Inspired by Egyptian elegance, built for modern CLI tools.
 - **Easy Integration**: Just include the header and add your options.
 
 ## Quick Example
-
 ```cpp
-#include "include/Cliopatra.h"
+#include "Cliopatra.h"
 #include <iostream>
 
 int main(int argc, char** argv) {
@@ -70,7 +69,6 @@ int main(int argc, char** argv) {
 ```
 
 ## Example Usage
-
 ```sh
 ./cliopatra --verbose true --name=Cleopatra -i 42 --double=3.14 -c X --multi_string foo bar baz --multi_bool 1 0 true --multi_int 1 2 3 --multi_double 1.1 2.2 3.3 --multi_char a b c
 ```
@@ -90,7 +88,6 @@ Option: multi_char = ['a', 'b', 'c']
 ```
 
 ## How to Add Options
-
 - `addOption("v", "verbose", Cliopatra::Option::bool_o);`  
   Adds a boolean flag, accessible as `-v` or `--verbose`.
 - `addOption("n", "name", Cliopatra::Option::string_o);`  
@@ -99,20 +96,28 @@ Option: multi_char = ['a', 'b', 'c']
 - Supported types: `bool_o`, `string_o`, `int_o`, `double_o`, `char_o`, `multi_string_o`, `multi_bool_o`, `multi_int_o`, `multi_double_o`, `multi_char_o`.
 
 ## Building
+Cliopatra is a **header-only library** - no compilation required! Simply include `Cliopatra.h` in your project.
 
-This project uses CMake:
-
-```sh
-mkdir build
-cd build
-cmake ..
-make
+### Quick Integration
+```cpp
+#include "Cliopatra.h"  // Just add this line!
 ```
 
-- The main library is built as `cliopatra`.
-- Example usage is built as `basic_example`.
+### Compiling the Example
+```sh
+g++ -std=c++17 -I include -o basic_example examples/basic_example.cpp
+./basic_example --verbose true --name="Cleopatra"
+```
+
+### With CMake (Optional)
+If you prefer CMake for your project:
+```cmake
+add_executable(my_app main.cpp)
+target_include_directories(my_app PRIVATE path/to/cliopatra/include)
+```
 
 ## License
-
 This project is licensed under the GNU General Public License v3.0 (GPL-3.0).  
 See the [LICENSE](LICENSE) file for details.
+
+> **Note**: For proprietary projects, consider contacting the author for alternative licensing.
