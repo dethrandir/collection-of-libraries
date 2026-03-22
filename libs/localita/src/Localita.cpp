@@ -62,7 +62,6 @@ bool Localita::load(const std::string& localeCode) {
         return true;
     }
 
-    // fallback dene
     if (!fallbackLocale.empty() && locales.find(fallbackLocale) != locales.end()) {
         currentLocale = fallbackLocale;
         selectedLocale = locales[fallbackLocale];
