@@ -1,6 +1,6 @@
 ![C++](https://img.shields.io/badge/code-C++-blue.svg)
 ![Header-Only](https://img.shields.io/badge/build-Header--Only-green.svg)
-![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)
+![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
 
 # cliopatra
 A lightweight and customizable C++ command-line argument parser.
@@ -19,7 +19,7 @@ Inspired by Egyptian elegance, built for modern CLI tools.
 
 ## Quick Example
 ```cpp
-#include "Cliopatra.h"
+#include "cliopatra/Cliopatra.hpp"
 #include <iostream>
 
 int main(int argc, char** argv) {
@@ -100,7 +100,7 @@ Cliopatra is a **header-only library** - no compilation required! Simply include
 
 ### Quick Integration
 ```cpp
-#include "Cliopatra.h"  // Just add this line!
+#include "cliopatra/Cliopatra.hpp"  // Just add this line!
 ```
 
 ### Compiling the Example
@@ -117,7 +117,7 @@ target_include_directories(my_app PRIVATE path/to/cliopatra/include)
 ```
 
 ## License
-This project is licensed under the GNU General Public License v3.0 (GPL-3.0).  
+This project is licensed under the MIT License.  
 See the [LICENSE](LICENSE) file for details.
 
 > **Note**: For proprietary projects, consider contacting the author for alternative licensing.

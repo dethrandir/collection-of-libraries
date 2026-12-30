@@ -166,7 +166,7 @@ std::vector<std::byte> GetFileBytes(const File &file) {
         throw std::runtime_error("Something went wrong while reading file.");
         break;
       }
-      bytes.emplace_back(byte);
+      bytes.emplace_back(static_cast<std::byte>(byte));
     }
 
     return bytes;
