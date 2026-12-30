@@ -1,3 +1,5 @@
+> Menşei: `dethrandir/cliopatra` (private arşiv) · [collection-of-libraries](https://github.com/dethrandir/collection-of-libraries) içine geçmişiyle taşındı.
+
 ![C++](https://img.shields.io/badge/code-C++-blue.svg)
 ![Header-Only](https://img.shields.io/badge/build-Header--Only-green.svg)
 ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)

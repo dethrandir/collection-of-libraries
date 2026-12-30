@@ -1,3 +1,5 @@
+> Menşei: `dethrandir/betterout` (private arşiv) · [collection-of-libraries](https://github.com/dethrandir/collection-of-libraries) içine geçmişiyle taşındı.
+
 # BetterOut
 
 **BetterOut** is a lightweight, header-only C++ logging and output library designed for clean console output and simple log file management.  

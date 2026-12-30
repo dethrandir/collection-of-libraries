@@ -1,3 +1,5 @@
+> Menşei: `dethrandir/configura` (private arşiv) · [collection-of-libraries](https://github.com/dethrandir/collection-of-libraries) içine geçmişiyle taşındı.
+
 # Configura
 
 **Configura** is a lightweight, modular C++17 library for reading and writing human-readable configuration files, inspired by INI/TOML formats.

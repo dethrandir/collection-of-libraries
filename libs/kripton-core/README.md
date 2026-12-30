@@ -1,3 +1,5 @@
+> Menşei: `dethrandir/kripton-core` (private arşiv) · [collection-of-libraries](https://github.com/dethrandir/collection-of-libraries) içine geçmişiyle taşındı.
+
 
 ![C++](https://img.shields.io/badge/code-C++-blue.svg)
 

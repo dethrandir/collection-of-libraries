@@ -1,3 +1,5 @@
+> Menşei: `dethrandir/hermesclip` (private arşiv) · [collection-of-libraries](https://github.com/dethrandir/collection-of-libraries) içine geçmişiyle taşındı.
+
 # HermesClip
 
 HermesClip is a lightweight and cross-platform **header-only** C++ clipboard library.  

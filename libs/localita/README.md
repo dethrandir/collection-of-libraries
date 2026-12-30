@@ -1,3 +1,5 @@
+> Menşei: `dethrandir/localita` (private arşiv) · [collection-of-libraries](https://github.com/dethrandir/collection-of-libraries) içine geçmişiyle taşındı.
+
 ![Language: C++](https://img.shields.io/badge/language-C%2B%2B-00599C?logo=c%2B%2B&logoColor=white)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 ![Lightweight](https://img.shields.io/badge/lightweight-%E2%9C%85-blue)
